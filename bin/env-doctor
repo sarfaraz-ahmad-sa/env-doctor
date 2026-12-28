@@ -1,0 +1,79 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use EnvDoctor\Doctor;
+use EnvDoctor\EnvFile;
+use EnvDoctor\Finding;
+
+$args = array_slice($argv, 1);
+$json = in_array('--json', $args, true);
+$args = array_values(array_filter($args, static fn (string $a): bool => $a !== '--json'));
+
+if ($args === [] || in_array($args[0], ['-h', '--help', 'help'], true)) {
+    fwrite(STDOUT, <<<TXT
+Env Doctor — read-only Laravel .env production checkup
+
+Usage:
+  env-doctor [path/to/.env] [--json]
+
+Options:
+  --json     Print machine-readable JSON
+  -h, --help Show this help
+
+Exit codes:
+  0  no errors (warnings/info may exist)
+  1  one or more errors found
+  2  file could not be read
+
+TXT
+    );
+    exit(0);
+}
+
+$path = $args[0];
+if (!is_file($path) || !is_readable($path)) {
+    fwrite(STDERR, "Cannot read env file: {$path}\n");
+    exit(2);
+}
+
+$env = EnvFile::parse((string) file_get_contents($path));
+$findings = Doctor::check($env);
+
+if ($json) {
+    echo json_encode([
+        'file' => $path,
+        'environment' => $env->get('APP_ENV', 'unset'),
+        'findings' => array_map(static fn (Finding $f): array => $f->toArray(), $findings),
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
+    exit(Doctor::exitCode($findings));
+}
+
+$counts = [Finding::ERROR => 0, Finding::WARNING => 0, Finding::INFO => 0];
+foreach ($findings as $finding) {
+    $counts[$finding->severity]++;
+}
+
+echo "Env Doctor — {$path}\n";
+echo "APP_ENV: " . $env->get('APP_ENV', '(unset)') . "\n";
+echo str_repeat('-', 60) . "\n";
+
+if ($findings === []) {
+    echo "No issues found.\n";
+} else {
+    foreach ($findings as $finding) {
+        $label = strtoupper($finding->severity);
+        echo "[{$label}] {$finding->code}: {$finding->message}\n";
+        if ($finding->advice !== '') {
+            echo "    -> {$finding->advice}\n";
+        }
+    }
+}
+
+echo str_repeat('-', 60) . "\n";
+echo "Summary: {$counts[Finding::ERROR]} error(s), {$counts[Finding::WARNING]} warning(s), {$counts[Finding::INFO]} info.\n";
+
+exit(Doctor::exitCode($findings));

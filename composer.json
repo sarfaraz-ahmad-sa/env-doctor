@@ -1,0 +1,19 @@
+{
+    "name": "sarfaraz-ahmad/env-doctor",
+    "description": "Read-only CLI that checks a Laravel .env file for common production misconfigurations.",
+    "type": "project",
+    "license": "MIT",
+    "keywords": ["laravel", "env", "dotenv", "security", "devops", "cli", "php"],
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "EnvDoctor\\": "src/"
+        }
+    },
+    "bin": ["bin/env-doctor"],
+    "scripts": {
+        "test": "php tests/run.php"
+    }
+}
