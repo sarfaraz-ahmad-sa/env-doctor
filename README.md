@@ -137,6 +137,8 @@ Ideas and pull requests are welcome. Keep checks conservative, avoid false posit
 
 ## More from Sarfaraz
 
-- [OpenReportOps](https://github.com/sarfaraz-ahmad-sa/OpenReportOps) — reporting analysis toolkit with an MCP server for AI assistants
+- [laravel-production-checklist](https://github.com/sarfaraz-ahmad-sa/laravel-production-checklist) — pre-release checklist and deploy guides for Laravel apps
 - [sql-server-health-kit](https://github.com/sarfaraz-ahmad-sa/sql-server-health-kit) — read-only T-SQL scripts for daily SQL Server health checks
+- [mysql-health-kit](https://github.com/sarfaraz-ahmad-sa/mysql-health-kit) — read-only SQL scripts for daily MySQL and MariaDB health checks
+- [OpenReportOps](https://github.com/sarfaraz-ahmad-sa/OpenReportOps) — reporting analysis toolkit with an MCP server for AI assistants
 - [Profile](https://github.com/sarfaraz-ahmad-sa) · [Portfolio](https://sarfaraz-ahmad-sa.github.io/SarfarazAhmad/)
